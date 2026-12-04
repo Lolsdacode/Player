@@ -149,10 +149,11 @@
             <p class="eyebrow">Volume</p>
             <div class="miniRow">
               <svg class="icon smallIcon"><use href="#icon-volume"></use></svg>
-              <input type="range" id="volume" min="0" max="1" step="0.01" value="1">
+              <input type="range" id="volume" min="0" max="2" step="0.01" value="1">
+              <span class="volLabel" id="volumeLabel">100%</span>
             </div>
             <button class="toggleBtn" id="muteBtn"><svg class="icon smallIcon"><use id="muteUse" href="#icon-volume"></use></svg><span>Mute</span></button>
-            <p class="hint">iPhone locks this to your hardware buttons — this slider mainly helps on desktop.</p>
+            <p class="hint">Sets this player's loudness. Your phone's volume buttons still control the overall maximum. Going above 100% boosts quiet audio but can distort.</p>
           </div>
 
           <div class="group full">

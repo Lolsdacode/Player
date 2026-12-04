@@ -15,7 +15,7 @@ if ('serviceWorker' in navigator) {
   const timeCur = $('timeCur'), timeDur = $('timeDur');
   const playPauseBtn = $('playPause'), playPauseUse = $('playPauseUse');
   const speedSelect = $('speedSelect'), skipSelect = $('skipSelect');
-  const volumeSlider = $('volume'), muteBtn = $('muteBtn'), muteUse = $('muteUse');
+  const volumeSlider = $('volume'), volumeLabel = $('volumeLabel'), muteBtn = $('muteBtn'), muteUse = $('muteUse');
   const brightnessSlider = $('brightness'), contrastSlider = $('contrast');
   const loopBtn = $('loopBtn');
   const fullscreenBtn = $('fullscreenBtn');
@@ -80,7 +80,7 @@ if ('serviceWorker' in navigator) {
       const s = JSON.parse(raw);
       if(s.brightness) brightnessSlider.value = s.brightness;
       if(s.contrast) contrastSlider.value = s.contrast;
-      if(s.volume !== undefined) volumeSlider.value = s.volume;
+      if(s.volume !== undefined){ volumeSlider.value = s.volume; volumeLabel.textContent = Math.round(parseFloat(s.volume) * 100) + '%'; }
       if(s.skipSeconds){ skipSeconds = s.skipSeconds; skipSelect.value = String(skipSeconds); }
       if(s.accent){ applyAccent(s.accent); }
       if(s.preservePitch !== undefined){
@@ -164,7 +164,8 @@ if ('serviceWorker' in navigator) {
     picker.style.display = 'none';
     playerEl.classList.add('active');
 
-    video.volume = parseFloat(volumeSlider.value);
+    ensureAudioGraph();
+    applyVolume();
     video.load();
     video.playbackRate = baseRate;
     applyPreservePitch();
@@ -234,6 +235,7 @@ if ('serviceWorker' in navigator) {
 
   // Play / pause
   function togglePlay(){
+    ensureAudioGraph();
     if(video.paused){ video.play().catch(() => showToast('Tap ▶ to start playback')); }
     else { video.pause(); }
   }
@@ -318,8 +320,47 @@ if ('serviceWorker' in navigator) {
   });
 
   // Volume / mute
+  // iOS Safari ignores video.volume, so loudness goes through a Web Audio gain node instead.
+  let audioCtx = null, gainNode = null;
+  function ensureAudioGraph(){
+    if(audioCtx){
+      if(audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    try{
+      if(navigator.audioSession) navigator.audioSession.type = 'playback'; // keep sound on even if the silent switch is on
+    }catch(e){}
+    try{
+      audioCtx = new AC();
+      const src = audioCtx.createMediaElementSource(video);
+      gainNode = audioCtx.createGain();
+      src.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+      audioCtx.resume().catch(() => {});
+    }catch(e){
+      if(audioCtx){ try{ audioCtx.close(); }catch(_){} }
+      audioCtx = null; gainNode = null;
+    }
+    applyVolume();
+  }
+  function applyVolume(){
+    const v = parseFloat(volumeSlider.value);
+    volumeLabel.textContent = Math.round(v * 100) + '%';
+    if(gainNode){
+      gainNode.gain.value = v;
+      video.volume = 1;
+    } else {
+      video.volume = Math.min(1, v); // fallback: works on desktop, ignored on iPhone
+    }
+  }
+  function keepAudioRunning(){ if(audioCtx && audioCtx.state !== 'running') audioCtx.resume().catch(() => {}); }
+  video.addEventListener('play', keepAudioRunning);
+  document.addEventListener('pointerdown', keepAudioRunning, true);
+
   volumeSlider.addEventListener('input', () => {
-    video.volume = parseFloat(volumeSlider.value);
+    applyVolume();
     video.muted = false;
     muteBtn.classList.remove('on');
     muteUse.setAttribute('href', '#icon-volume');
