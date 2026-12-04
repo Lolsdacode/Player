@@ -15,7 +15,7 @@ if ('serviceWorker' in navigator) {
   const timeCur = $('timeCur'), timeDur = $('timeDur');
   const playPauseBtn = $('playPause'), playPauseUse = $('playPauseUse');
   const speedSelect = $('speedSelect'), skipSelect = $('skipSelect');
-  const volumeSlider = $('volume'), volumeLabel = $('volumeLabel'), muteBtn = $('muteBtn'), muteUse = $('muteUse');
+  const volumeSlider = $('volume'), volumeLabel = $('volumeLabel'), resetVolumeBtn = $('resetVolumeBtn'), muteBtn = $('muteBtn'), muteUse = $('muteUse');
   const brightnessSlider = $('brightness'), contrastSlider = $('contrast');
   const loopBtn = $('loopBtn');
   const fullscreenBtn = $('fullscreenBtn');
@@ -45,11 +45,12 @@ if ('serviceWorker' in navigator) {
   let pointerDownTime = 0;
   let toastTimer = null;
 
-  const DEFAULT_ACCENT = '#f2a93b';
+  const DEFAULT_ACCENT = '#14b8a6';
+  const OLD_DEFAULT_ACCENT = '#f2a93b';
 
   function hexToRgb(hex){
     const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if(!m) return '242,169,59';
+    if(!m) return '20, 184, 166';
     return `${parseInt(m[1],16)}, ${parseInt(m[2],16)}, ${parseInt(m[3],16)}`;
   }
   function applyAccent(hex){
@@ -82,7 +83,7 @@ if ('serviceWorker' in navigator) {
       if(s.contrast) contrastSlider.value = s.contrast;
       if(s.volume !== undefined){ volumeSlider.value = s.volume; volumeLabel.textContent = Math.round(parseFloat(s.volume) * 100) + '%'; }
       if(s.skipSeconds){ skipSeconds = s.skipSeconds; skipSelect.value = String(skipSeconds); }
-      if(s.accent){ applyAccent(s.accent); }
+      if(s.accent && s.accent.toLowerCase() !== OLD_DEFAULT_ACCENT){ applyAccent(s.accent); }
       if(s.preservePitch !== undefined){
         preservePitch = s.preservePitch;
         pitchToggleBtn.classList.toggle('on', !preservePitch);
@@ -359,6 +360,10 @@ if ('serviceWorker' in navigator) {
   video.addEventListener('play', keepAudioRunning);
   document.addEventListener('pointerdown', keepAudioRunning, true);
 
+  resetVolumeBtn.addEventListener('click', () => {
+    volumeSlider.value = 1;
+    volumeSlider.dispatchEvent(new Event('input'));
+  });
   volumeSlider.addEventListener('input', () => {
     applyVolume();
     video.muted = false;

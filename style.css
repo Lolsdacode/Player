@@ -5,9 +5,9 @@
   --line: rgba(255,255,255,0.14);
   --ink:#f5f1e8;
   --ink-dim: rgba(245,241,232,0.55);
-  --amber:#f2a93b;
-  --amber-rgb: 242,169,59;
-  --amber-dim:#c97f1e;
+  --amber:#14b8a6;
+  --amber-rgb: 20,184,166;
+  --amber-dim:#0f8f81;
   --danger:#e1574b;
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -200,6 +200,7 @@ select:focus{ outline:2px solid var(--amber); outline-offset:1px; }
 .miniRow input[type=range]{ height:20px; }
 .miniRow input[type=range]::-webkit-slider-thumb{ width:14px; height:14px; margin-top:-5px; }
 .miniRow .icon{ color:var(--ink-dim); }
+.btnRow{ display:flex; gap:8px; flex-wrap:wrap; }
 .volLabel{ font-family:var(--mono); font-size:11px; color:var(--ink-dim); min-width:38px; text-align:right; }
 input[type=color]{
   width:44px; height:34px; border:1px solid var(--line); border-radius:8px; background:none; padding:0;

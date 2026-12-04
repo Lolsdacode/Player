@@ -1,4 +1,4 @@
-const CACHE_NAME = 'offline-player-v11';
+const CACHE_NAME = 'offline-player-v13';
 const ASSETS = [
   './',
   './index.html',
